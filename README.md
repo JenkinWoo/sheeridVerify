@@ -172,7 +172,7 @@ npm run submit -- --config config/documents.local.json --file "C:\Documents\stud
 
 `--file` 和 `--url` 二选一，均覆盖配置中的材料来源。配置中可填写 `document.path`（本地路径）或 `document.url`（HTTP/HTTPS 地址），不能同时填写两个非空值；配置好后可直接使用 `npm run submit`，无需每次指定路径。旧的 `document.path` 配置继续有效。所有相对路径以启动命令时的工作目录为基准，Windows JSON 路径需写成双反斜杠或使用正斜杠。只有状态允许材料提交且指定了提交模式时才读取或下载材料，完整读取并通过检查后才发起任何验证状态写操作。
 
-独立调用材料流程时，可使用下面的最小配置示例：
+最小配置可从 `config/sheerid.example.json` 复制，独立调用材料流程时保留以下字段：
 
 ```json
 {
