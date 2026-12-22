@@ -172,7 +172,7 @@ npm run submit -- --config config/documents.local.json --file "C:\Documents\stud
 
 `--file` 和 `--url` 二选一，均覆盖配置中的材料来源。配置中可填写 `document.path`（本地路径）或 `document.url`（HTTP/HTTPS 地址），不能同时填写两个非空值；配置好后可直接使用 `npm run submit`，无需每次指定路径。旧的 `document.path` 配置继续有效。所有相对路径以启动命令时的工作目录为基准，Windows JSON 路径需写成双反斜杠或使用正斜杠。只有状态允许材料提交且指定了提交模式时才读取或下载材料，完整读取并通过检查后才发起任何验证状态写操作。
 
-最小配置参考 `config/documents.example.json`：
+独立调用材料流程时，可使用下面的最小配置示例：
 
 ```json
 {
@@ -271,9 +271,9 @@ SheerID 选择学校后会将搜索输入框替换为只读学校文本框，原
 
 启动预检查或写请求遇到 HTTP 429 时仍报告 `API_RATE_LIMITED` 并停止。提交后的只读轮询仅在有 `Retry-After` 且响应未包含终止错误时等待并重试；没有恢复时间或已达到业务限制则失败，不连续重试。
 
-状态和材料接口均通过 `fetch`。写请求不直接自动重试；只读轮询和服务端新要求的补交材料按上述规则处理。状态和上传接口不跟随重定向。网络材料下载最多跟随 3 次 HTTP/HTTPS 重定向，禁止 HTTPS 降级到 HTTP，不接受 URL 内嵌账号密码；超时覆盖整个下载和重定向过程。API 默认超时 20 秒，下载和上传各默认 120 秒，可分别配置 `timeouts.apiMs`、`timeouts.downloadMs` 和 `timeouts.uploadMs`。Ctrl+C 取消当前任务并释放任务锁。
+状态和材料接口均通过 `fetch`。写请求不直接自动重试；对只读轮询以及服务端新提出的补交材料要求，按上述规则处理。状态和上传接口不跟随重定向。网络材料下载最多跟随 3 次 HTTP/HTTPS 重定向，禁止 HTTPS 降级到 HTTP，不接受 URL 内嵌账号密码；超时覆盖整个下载和重定向过程。API 默认超时 20 秒，下载和上传各默认 120 秒，可分别配置 `timeouts.apiMs`、`timeouts.downloadMs` 和 `timeouts.uploadMs`。Ctrl+C 取消当前任务并释放任务锁。
 
-标准错误输出阶段日志；标准输出返回最终 JSON。`.runs/<runId>.json` 保存状态、阶段和错误码，不保存材料字节、文件路径、材料源 URL、预签名上传 URL 或完整接口响应。每次远端写入前仍保存 `submission_unknown` 作为崩溃恢复记录；正常运行时响应丢失会继续只读查询，最终记录成功或失败。服务退出后不会自动重放未确认的提交。
+阶段日志输出到标准错误（stderr）；最终 JSON 输出到标准输出（stdout）。`.runs/<runId>.json` 保存状态、阶段和错误码，不保存材料字节、文件路径、材料源 URL、预签名上传 URL 或完整接口响应。每次远端写入前仍保存 `submission_unknown` 作为崩溃恢复记录；正常运行时响应丢失会继续只读查询，最终记录成功或失败。服务退出后不会自动重放未确认的提交。
 
 材料分支结果中的 `remoteWriteAttempted` 记录是否已进入远端写入流程，`submissionAttempted` 记录是否进入完成上传请求；`browserOpened` 为 `false`。浏览器分支的 `submissionAttempted` 表示是否尝试点击提交，`browserOpened` 表示是否已创建浏览器会话。`pending` 表示等待审核，只有接口返回 `success` 才记录 `verified`。
 
@@ -285,7 +285,7 @@ SheerID 选择学校后会将搜索输入框替换为只读学校文本框，原
 | `submission_unknown` | 3 |
 | 用户中断 | 130 |
 
-同一验证 ID 使用同一任务锁，包含与历史浏览器流程之间的互斥。旧浏览器任务仍运行时，应先正常关闭该任务。配置 `*.local.json`、`.runs/`、`documents/` 均被 Git 忽略。
+同一验证 ID 共用同一任务锁，该锁也确保与历史浏览器流程互斥。旧浏览器任务仍运行时，应先正常关闭该任务。配置 `*.local.json`、`.runs/`、`documents/` 均被 Git 忽略。
 
 ## 模块与扩展
 
